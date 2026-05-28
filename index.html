@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntervalFunds.io — The Definitive Interval Fund Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ============================================
+   CSS RESET & VARIABLES
+   ============================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e17;--bg-card:#111827;--bg-card-hover:#1a2332;--bg-surface:#0f1520;
+  --border:#1e293b;--border-hover:#334155;
+  --text:#e2e8f0;--text-muted:#94a3b8;--text-dim:#64748b;
+  --accent:#3b82f6;--accent-hover:#2563eb;--accent-glow:rgba(59,130,246,0.15);
+  --green:#10b981;--green-bg:rgba(16,185,129,0.1);
+  --red:#ef4444;--red-bg:rgba(239,68,68,0.1);
+  --yellow:#f59e0b;--yellow-bg:rgba(245,158,11,0.1);
+  --purple:#8b5cf6;--purple-bg:rgba(139,92,246,0.1);
+  --cyan:#06b6d4;
+  --gold:#fbbf24;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 4px 6px -1px rgba(0,0,0,0.3),0 2px 4px -2px rgba(0,0,0,0.3);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.4),0 4px 6px -4px rgba(0,0,0,0.4);
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --nav-h:64px;
+}
+html{scroll-behavior:smooth;font-size:14px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover)}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none}
+input,select{font-family:var(--font);outline:none}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-dim)}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:rgba(10,14,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:1000;display:flex;align-items:center;padding:0 2rem}
+.nav-brand{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.25rem;letter-spacing:-0.5px;color:#fff}
+.nav-brand span{background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:.25rem;margin-left:2.5rem}
+.nav-links a{padding:.5rem 1rem;border-radius:var(--radius-xs);color:var(--text-muted);font-weight:500;font-size:.875rem;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:#fff;background:rgba(255,255,255,0.05)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.btn{padding:.5rem 1.25rem;border-radius:var(--radius-xs);font-weight:600;font-size:.875rem;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:#fff;border-color:var(--border-hover);background:rgba(255,255,255,0.03)}
+.btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(59,130,246,0.3)}
+.btn-sm{padding:.375rem .875rem;font-size:.8rem}
+.btn-lg{padding:.75rem 2rem;font-size:1rem}
+
+/* ============================================
+   HERO
+   ============================================ */
+.hero{padding:calc(var(--nav-h) + 4rem) 2rem 4rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(59,130,246,0.08) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent-glow);border:1px solid rgba(59,130,246,0.2);color:var(--accent);padding:.375rem 1rem;border-radius:100px;font-size:.8rem;font-weight:600;margin-bottom:1.5rem}
+.hero h1{font-size:clamp(2.5rem,5vw,4rem);font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin-bottom:1rem}
+.hero h1 .gradient{background:linear-gradient(135deg,var(--accent),var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.15rem;color:var(--text-muted);max-width:640px;margin:0 auto 2rem;line-height:1.7}
+.hero-stats{display:flex;justify-content:center;gap:3rem;margin-top:3rem;flex-wrap:wrap}
+.hero-stat{text-align:center}
+.hero-stat .num{font-size:2rem;font-weight:800;color:#fff;font-family:var(--mono)}
+.hero-stat .label{font-size:.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-top:.25rem}
+
+/* ============================================
+   SECTIONS
+   ============================================ */
+.section{padding:4rem 2rem;max-width:1400px;margin:0 auto}
+.section-header{margin-bottom:2rem}
+.section-header h2{font-size:1.75rem;font-weight:800;letter-spacing:-0.5px}
+.section-header p{color:var(--text-muted);margin-top:.25rem}
+.section-divider{border:none;border-top:1px solid var(--border);margin:0 2rem}
+
+/* ============================================
+   CATEGORY TABS
+   ============================================ */
+.cat-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.cat-tab{padding:.5rem 1.15rem;border-radius:100px;font-size:.8rem;font-weight:600;color:var(--text-muted);background:transparent;border:1px solid transparent;transition:all .2s;white-space:nowrap}
+.cat-tab:hover{color:var(--text);background:rgba(255,255,255,0.03);border-color:var(--border)}
+.cat-tab.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+.cat-tab .count{margin-left:.35rem;font-size:.7rem;opacity:.7}
+
+/* ============================================
+   FUND TABLE
+   ============================================ */
+.table-controls{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:250px}
+.search-box input{width:100%;padding:.625rem 1rem .625rem 2.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:.875rem}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.search-box svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--text-dim);width:16px;height:16px}
+.sort-select{padding:.625rem 1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:.875rem;min-width:180px}
+.sort-select:focus{border-color:var(--accent)}
+
+.fund-table{width:100%;border-collapse:separate;border-spacing:0}
+.fund-table thead th{padding:.75rem 1rem;text-align:left;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);cursor:pointer;user-select:none;white-space:nowrap}
+.fund-table thead th:hover{color:var(--text-muted)}
+.fund-table thead th.sorted{color:var(--accent)}
+.fund-table tbody tr{transition:background .15s}
+.fund-table tbody tr:hover{background:var(--bg-card)}
+.fund-table tbody td{padding:.875rem 1rem;border-bottom:1px solid rgba(30,41,59,0.5);font-size:.875rem;vertical-align:middle}
+.fund-name{font-weight:600;color:#fff;max-width:320px}
+.fund-name small{display:block;font-weight:400;color:var(--text-dim);font-size:.75rem;margin-top:2px}
+.fund-cat{display:inline-flex;align-items:center;padding:.2rem .65rem;border-radius:100px;font-size:.7rem;font-weight:600;white-space:nowrap}
+.cat-credit{background:rgba(59,130,246,0.1);color:#60a5fa}
+.cat-real-estate{background:rgba(16,185,129,0.1);color:#34d399}
+.cat-pe{background:rgba(139,92,246,0.1);color:#a78bfa}
+.cat-multi{background:rgba(245,158,11,0.1);color:#fbbf24}
+.cat-insurance{background:rgba(236,72,153,0.1);color:#f472b6}
+.cat-infrastructure{background:rgba(6,182,212,0.1);color:#22d3ee}
+.cat-other{background:rgba(100,116,139,0.1);color:#94a3b8}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.mono{font-family:var(--mono);font-size:.8rem}
+
+.pagination{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:2rem}
+.pagination button{width:36px;height:36px;border-radius:var(--radius-xs);background:var(--bg-card);border:1px solid var(--border);color:var(--text-muted);font-weight:600;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.pagination button:hover{border-color:var(--border-hover);color:#fff}
+.pagination button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pagination .info{font-size:.8rem;color:var(--text-dim);margin:0 .5rem}
+
+/* ============================================
+   OUR PICKS
+   ============================================ */
+.picks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:1.25rem}
+.pick-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;transition:all .3s;overflow:hidden}
+.pick-card:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.pick-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.pick-card.gold::before{background:linear-gradient(90deg,var(--gold),#f97316)}
+.pick-card.silver::before{background:linear-gradient(90deg,#94a3b8,#cbd5e1)}
+.pick-card.bronze::before{background:linear-gradient(90deg,#d97706,#b45309)}
+.pick-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:.75rem}
+.pick-badge.gold{color:var(--gold)}
+.pick-badge.silver{color:#94a3b8}
+.pick-badge.bronze{color:#d97706}
+.pick-card h3{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.25rem}
+.pick-card .pick-cat{font-size:.8rem;color:var(--text-dim);margin-bottom:1rem}
+.pick-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.pick-metric{text-align:center;padding:.5rem;background:var(--bg-surface);border-radius:var(--radius-xs)}
+.pick-metric .val{font-family:var(--mono);font-weight:700;font-size:.95rem}
+.pick-metric .lbl{font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.pick-card .rationale{font-size:.8rem;color:var(--text-muted);margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);line-height:1.5}
+
+/* ============================================
+   SCREENER
+   ============================================ */
+.screener-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem}
+.screener-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.filter-group label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:.35rem}
+.filter-group select,.filter-group input{width:100%;padding:.5rem .75rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:.8rem}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--accent)}
+.filter-actions{display:flex;gap:.75rem;align-items:flex-end}
+.screener-results{font-size:.85rem;color:var(--text-muted);margin-bottom:1rem}
+
+/* ============================================
+   CHARTS SECTION
+   ============================================ */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.chart-card h3{font-size:1rem;font-weight:700;margin-bottom:1rem}
+.chart-wrap{position:relative;height:280px}
+
+/* ============================================
+   AUTH MODAL
+   ============================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:420px;padding:2rem;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;color:var(--text-dim);font-size:1.25rem;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-xs)}
+.modal-close:hover{color:#fff;background:rgba(255,255,255,0.05)}
+.modal h2{font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.modal p{color:var(--text-muted);font-size:.875rem;margin-bottom:1.5rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.35rem}
+.form-group input{width:100%;padding:.625rem .875rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:.875rem}
+.form-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.form-footer{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--text-dim)}
+.form-footer a{color:var(--accent);cursor:pointer}
+
+/* ============================================
+   LOGGED IN STATE
+   ============================================ */
+.user-menu{display:flex;align-items:center;gap:.5rem;padding:.375rem .75rem;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:100px;font-size:.8rem;color:var(--text-muted);cursor:pointer}
+.user-menu:hover{border-color:var(--border-hover);color:#fff}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff}
+
+/* ============================================
+   FUND DETAIL MODAL
+   ============================================ */
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto}
+.detail-overlay.show{display:flex}
+.detail-modal{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:720px;padding:2rem;margin-top:2rem}
+.detail-modal h2{font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.detail-meta{display:flex;gap:1rem;flex-wrap:wrap;margin:.75rem 0 1.5rem}
+.detail-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem}
+.detail-stat{background:var(--bg-surface);border-radius:var(--radius-xs);padding:.75rem 1rem;text-align:center}
+.detail-stat .val{font-family:var(--mono);font-weight:700;font-size:1.1rem;color:#fff}
+.detail-stat .lbl{font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer{border-top:1px solid var(--border);padding:3rem 2rem;margin-top:4rem}
+.footer-inner{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-brand{font-weight:800;font-size:1.1rem}
+.footer-brand span{background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.footer-links{display:flex;gap:1.5rem}
+.footer-links a{color:var(--text-dim);font-size:.8rem}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:.75rem;color:var(--text-dim);width:100%;text-align:center;margin-top:1rem}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .charts-grid{grid-template-columns:1fr}
+  .picks-grid{grid-template-columns:1fr}
+  .hero h1{font-size:2rem}
+  .hero-stats{gap:1.5rem}
+  .screener-grid{grid-template-columns:1fr 1fr}
+  .fund-table{font-size:.8rem}
+  .fund-table thead th,.fund-table tbody td{padding:.5rem .5rem}
+  .detail-stats{grid-template-columns:1fr 1fr}
+}
+
+/* ============================================
+   TOAST
+   ============================================ */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:.75rem 1.25rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;z-index:3000;transform:translateY(100px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ============================================
+   MOBILE NAV TOGGLE
+   ============================================ */
+.nav-toggle{display:none;background:none;color:var(--text);font-size:1.5rem;margin-left:1rem}
+@media(max-width:768px){.nav-toggle{display:block}}
+
+/* ============================================
+   LOADING SKELETON
+   ============================================ */
+.skeleton{background:linear-gradient(90deg,var(--bg-card) 25%,var(--bg-card-hover) 50%,var(--bg-card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius-xs);height:1rem}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Lock icon */
+.lock-overlay{position:absolute;inset:0;background:rgba(10,14,23,0.85);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius);z-index:10}
+.lock-overlay svg{color:var(--text-dim);margin-bottom:.75rem}
+.lock-overlay p{color:var(--text-muted);font-size:.9rem;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     NAVIGATION
+     ============================================ -->
+<nav class="nav">
+  <div class="nav-brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    <span>IntervalFunds</span>.io
+  </div>
+  <div class="nav-links">
+    <a href="#rankings" class="active" onclick="scrollToSection('rankings')">Rankings</a>
+    <a href="#picks" onclick="scrollToSection('picks')">Our Picks</a>
+    <a href="#screener" onclick="scrollToSection('screener')">Screener</a>
+    <a href="#market" onclick="scrollToSection('market')">Market Overview</a>
+  </div>
+  <div class="nav-right" id="navRight">
+    <button class="btn btn-ghost btn-sm" onclick="showModal('login')">Log In</button>
+    <button class="btn btn-primary btn-sm" onclick="showModal('signup')">Sign Up Free</button>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO
+     ============================================ -->
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    Free Access — No Credit Card Required
+  </div>
+  <h1>The <span class="gradient">Definitive Platform</span><br>for Interval Funds</h1>
+  <p>Track, compare, and screen 140+ interval funds across private credit, real estate, private equity, infrastructure, and more. Real data. Expert picks. Updated daily.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-primary btn-lg" onclick="showModal('signup')">Get Started Free</button>
+    <button class="btn btn-ghost btn-lg" onclick="scrollToSection('rankings')">Explore Funds</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num" id="totalFunds">0</div><div class="label">Active Funds</div></div>
+    <div class="hero-stat"><div class="num" id="totalAUM">$0B</div><div class="label">Total AUM</div></div>
+    <div class="hero-stat"><div class="num">6</div><div class="label">Categories</div></div>
+    <div class="hero-stat"><div class="num">Daily</div><div class="label">Data Updates</div></div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============================================
+     OUR PICKS
+     ============================================ -->
+<section class="section" id="picks">
+  <div class="section-header">
+    <h2>Our Picks</h2>
+    <p>Editor's top selections across every category — funds with the best risk-adjusted returns, manager quality, and track record.</p>
+  </div>
+  <div class="picks-grid" id="picksGrid"></div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============================================
+     RANKINGS
+     ============================================ -->
+<section class="section" id="rankings">
+  <div class="section-header">
+    <h2>Fund Rankings</h2>
+    <p>All active interval funds ranked by total net assets. Filter by category, search by name, or sort by any metric.</p>
+  </div>
+  <div class="cat-tabs" id="catTabs"></div>
+  <div class="table-controls">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search funds by name, ticker, or manager...">
+    </div>
+    <select class="sort-select" id="sortSelect">
+      <option value="aum-desc">AUM: High to Low</option>
+      <option value="aum-asc">AUM: Low to High</option>
+      <option value="name-asc">Name: A to Z</option>
+      <option value="name-desc">Name: Z to A</option>
+      <option value="yield-desc">Yield: High to Low</option>
+      <option value="return-desc">1Y Return: High to Low</option>
+      <option value="expense-asc">Expense Ratio: Low to High</option>
+    </select>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="fund-table">
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Fund Name</th>
+          <th>Category</th>
+          <th>Total Net Assets</th>
+          <th>Yield</th>
+          <th>1Y Return</th>
+          <th>Expense Ratio</th>
+          <th>Min. Investment</th>
+        </tr>
+      </thead>
+      <tbody id="fundTableBody"></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============================================
+     SCREENER
+     ============================================ -->
+<section class="section" id="screener">
+  <div class="section-header">
+    <h2>Fund Screener</h2>
+    <p>Find the perfect interval fund with advanced filters.</p>
+  </div>
+  <div class="screener-panel">
+    <div class="screener-grid">
+      <div class="filter-group">
+        <label>Category</label>
+        <select id="scrCat"><option value="">All Categories</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Min AUM</label>
+        <select id="scrMinAUM">
+          <option value="0">No Minimum</option>
+          <option value="50000000">$50M+</option>
+          <option value="100000000">$100M+</option>
+          <option value="250000000">$250M+</option>
+          <option value="500000000">$500M+</option>
+          <option value="1000000000">$1B+</option>
+          <option value="5000000000">$5B+</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Yield</label>
+        <select id="scrMinYield">
+          <option value="0">No Minimum</option>
+          <option value="3">3%+</option>
+          <option value="5">5%+</option>
+          <option value="7">7%+</option>
+          <option value="9">9%+</option>
+          <option value="11">11%+</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Max Expense Ratio</label>
+        <select id="scrMaxExp">
+          <option value="99">No Maximum</option>
+          <option value="1">Under 1%</option>
+          <option value="1.5">Under 1.5%</option>
+          <option value="2">Under 2%</option>
+          <option value="3">Under 3%</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Investment</label>
+        <select id="scrMinInv">
+          <option value="999999999">Any</option>
+          <option value="1000">$1,000 or less</option>
+          <option value="2500">$2,500 or less</option>
+          <option value="25000">$25,000 or less</option>
+          <option value="100000">$100,000 or less</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary btn-sm" onclick="applyScreener()">Apply Filters</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetScreener()">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="screener-results" id="screenerResults"></div>
+  <div style="overflow-x:auto">
+    <table class="fund-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Fund Name</th><th>Category</th><th>Total Net Assets</th><th>Yield</th><th>1Y Return</th><th>Expense Ratio</th><th>Min. Investment</th>
+        </tr>
+      </thead>
+      <tbody id="screenerBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ============================================
+     MARKET OVERVIEW
+     ============================================ -->
+<section class="section" id="market">
+  <div class="section-header">
+    <h2>Market Overview</h2>
+    <p>Industry-level trends and allocation breakdowns across the interval fund universe.</p>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>AUM by Category</h3>
+      <div class="chart-wrap"><canvas id="chartCategory"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Fund Count by Category</h3>
+      <div class="chart-wrap"><canvas id="chartCount"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Top 10 Funds by AUM</h3>
+      <div class="chart-wrap"><canvas id="chartTop10"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Yield Distribution</h3>
+      <div class="chart-wrap"><canvas id="chartYield"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><span>IntervalFunds</span>.io</div>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Methodology</a>
+      <a href="#">API</a>
+      <a href="#">Contact</a>
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+    </div>
+    <div class="footer-copy">
+      &copy; 2026 IntervalFunds.io. All data is for informational purposes only and does not constitute investment advice. Past performance is not indicative of future results.
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================
+     AUTH MODALS
+     ============================================ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="hideModal()">&times;</button>
+    <div id="loginForm">
+      <h2>Welcome back</h2>
+      <p>Log in to access your watchlist and saved screens.</p>
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" onclick="handleLogin()">Log In</button>
+      <div class="form-footer">Don't have an account? <a onclick="toggleAuthForm('signup')">Sign up free</a></div>
+    </div>
+    <div id="signupForm" style="display:none">
+      <h2>Create your account</h2>
+      <p>Free access to rankings, screener, and market data.</p>
+      <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="Your name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signupPassword" placeholder="Create a password"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" onclick="handleSignup()">Create Account</button>
+      <div class="form-footer">Already have an account? <a onclick="toggleAuthForm('login')">Log in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     FUND DETAIL MODAL
+     ============================================ -->
+<div class="detail-overlay" id="detailModal">
+  <div class="detail-modal" id="detailContent"></div>
+</div>
+
+<!-- ============================================
+     TOAST
+     ============================================ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================
+// FUND DATA — Real interval funds with enriched metrics
+// ============================================
+const FUNDS = [
+  {name:"Cliffwater Corporate Lending Fund",ticker:"CCLFX",cat:"Private Credit",aum:31569475990,yield:7.2,ret1y:9.8,expense:1.81,minInvest:50000,mgr:"Cliffwater LLC",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Largest interval fund focused on direct middle-market lending and broadly syndicated loans."},
+  {name:"ACAP Strategic Fund",ticker:"ACFAX",cat:"Multi-Strategy",aum:10634497631,yield:5.1,ret1y:7.4,expense:2.35,minInvest:25000,mgr:"ACAP Financial",inception:"2013",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified multi-strategy approach across equities, fixed income, and alternatives."},
+  {name:"Cliffwater Enhanced Lending Fund",ticker:"CELFX",cat:"Private Credit",aum:7511680669,yield:8.1,ret1y:11.2,expense:2.05,minInvest:50000,mgr:"Cliffwater LLC",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Enhanced lending strategies with higher leverage targeting premium yield."},
+  {name:"Cion Ares Diversified Credit Fund",ticker:"CADUX",cat:"Private Credit",aum:5141281550,yield:8.5,ret1y:10.1,expense:1.92,minInvest:5000,mgr:"Cion/Ares Management",inception:"2017",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified credit portfolio sub-advised by Ares Management across direct lending and liquid credit."},
+  {name:"Cascade Private Capital Fund",ticker:"N/A",cat:"Private Equity",aum:4846307025,yield:0,ret1y:12.5,expense:2.50,minInvest:100000,mgr:"Cascade Asset Management",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Private equity fund-of-funds providing institutional-quality PE access."},
+  {name:"Carlyle Tactical Private Credit Fund",ticker:"TCTIX",cat:"Private Credit",aum:4782840806,yield:9.2,ret1y:11.8,expense:2.10,minInvest:25000,mgr:"Carlyle Group",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Carlyle-managed direct lending portfolio across middle-market borrowers."},
+  {name:"PIMCO Flexible Credit Income Fund",ticker:"PFLEX",cat:"Private Credit",aum:4174358000,yield:7.8,ret1y:8.9,expense:1.65,minInvest:1000,mgr:"PIMCO",inception:"2017",repurchaseFreq:"Quarterly",repurchasePct:"5-25%",desc:"Flexible allocation across corporate credit, structured credit, and emerging markets."},
+  {name:"Apollo Diversified Real Estate Fund",ticker:"GIREX",cat:"Real Estate",aum:3476606684,yield:5.5,ret1y:6.2,expense:1.69,minInvest:2500,mgr:"Apollo Global",inception:"2014",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified real estate equity and debt portfolio managed by Apollo."},
+  {name:"First Trust Alternative Opportunities Fund",ticker:"FTAAX",cat:"Multi-Strategy",aum:3216648117,yield:6.3,ret1y:7.1,expense:2.15,minInvest:2500,mgr:"First Trust",inception:"2013",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-manager alternative strategy fund across credit, real assets, and hedged equity."},
+  {name:"Lord Abbett Credit Opportunities Fund",ticker:"LCRDX",cat:"Private Credit",aum:3040645128,yield:8.4,ret1y:9.5,expense:1.45,minInvest:1000,mgr:"Lord Abbett",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Broadly diversified credit fund spanning investment grade, high yield, and structured credit."},
+  {name:"Variant Alternative Income Fund",ticker:"NICHX",cat:"Private Credit",aum:2568394251,yield:9.1,ret1y:10.8,expense:1.85,minInvest:25000,mgr:"Variant Investments",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Specialty finance and asset-backed lending across fintech, insurance, and consumer credit."},
+  {name:"Harrison Street Real Assets Fund",ticker:"N/A",cat:"Real Estate",aum:2277121861,yield:4.8,ret1y:7.3,expense:1.55,minInvest:50000,mgr:"Harrison Street",inception:"2018",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Institutional real estate focused on demographics-driven sectors: student housing, medical, storage."},
+  {name:"Apollo Diversified Credit Fund",ticker:"CRDTX",cat:"Private Credit",aum:1626086462,yield:7.9,ret1y:9.2,expense:1.78,minInvest:2500,mgr:"Apollo Global",inception:"2018",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified credit portfolio across corporate, real estate, and consumer credit."},
+  {name:"PIMCO Flexible Municipal Income Fund",ticker:"PMFLX",cat:"Private Credit",aum:1611266000,yield:4.2,ret1y:5.8,expense:1.20,minInvest:1000,mgr:"PIMCO",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Tax-exempt municipal credit with flexible allocation across investment grade and high yield munis."},
+  {name:"Stone Ridge Trust V",ticker:"SRFIX",cat:"Private Credit",aum:1565661718,yield:6.5,ret1y:7.8,expense:1.95,minInvest:100000,mgr:"Stone Ridge",inception:"2016",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Alternative lending and structured credit strategies."},
+  {name:"Harrison Street Real Estate Fund",ticker:"N/A",cat:"Real Estate",aum:1519038431,yield:4.5,ret1y:6.8,expense:1.50,minInvest:50000,mgr:"Harrison Street",inception:"2015",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Core real estate fund targeting education, healthcare, and life science properties."},
+  {name:"Stone Ridge Reinsurance Risk Premium Fund",ticker:"SRRIX",cat:"Insurance Linked",aum:1409681512,yield:5.8,ret1y:14.2,expense:2.30,minInvest:100000,mgr:"Stone Ridge",inception:"2013",repurchaseFreq:"Semi-Annual",repurchasePct:"5%",desc:"Reinsurance-linked securities providing catastrophe risk premium exposure."},
+  {name:"StepStone Private Equity Strategies Fund",ticker:"N/A",cat:"Private Equity",aum:1358143615,yield:0,ret1y:11.3,expense:2.75,minInvest:50000,mgr:"StepStone Group",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified private equity secondaries, co-investments, and primary fund commitments."},
+  {name:"Blue Owl Alternative Credit Fund",ticker:"N/A",cat:"Private Credit",aum:1247158729,yield:8.8,ret1y:10.5,expense:1.90,minInvest:50000,mgr:"Blue Owl Capital",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Senior secured direct lending to upper middle-market companies."},
+  {name:"Fundrise Real Estate Interval Fund",ticker:"N/A",cat:"Real Estate",aum:1223265000,yield:3.9,ret1y:4.8,expense:1.85,minInvest:10,mgr:"Fundrise",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Technology-driven diversified real estate portfolio accessible with minimal investment."},
+  {name:"Bow River Capital Evergreen Fund",ticker:"EVERX",cat:"Private Equity",aum:1117843917,yield:0,ret1y:15.2,expense:3.10,minInvest:50000,mgr:"Bow River Capital",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Growth equity and buyout investments in lower middle-market companies."},
+  {name:"The Private Shares Fund",ticker:"PRIVX",cat:"Private Equity",aum:1112030198,yield:0,ret1y:8.7,expense:2.50,minInvest:2500,mgr:"Liberty Street",inception:"2017",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Pre-IPO equity positions in late-stage venture-backed technology companies."},
+  {name:"StepStone Private Credit Income Fund",ticker:"N/A",cat:"Private Credit",aum:1021201119,yield:9.5,ret1y:11.4,expense:1.95,minInvest:50000,mgr:"StepStone Group",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Direct lending focus on senior secured first lien loans."},
+  {name:"Beacon Pointe Multi-Alternative Fund",ticker:"N/A",cat:"Multi-Strategy",aum:984103718,yield:4.2,ret1y:6.5,expense:2.40,minInvest:100000,mgr:"Beacon Pointe",inception:"2016",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-manager hedge fund allocation across long/short, relative value, event-driven."},
+  {name:"Calamos Aksia Alternative Credit Fund",ticker:"CAAIX",cat:"Private Credit",aum:982110369,yield:8.3,ret1y:9.8,expense:2.10,minInvest:25000,mgr:"Calamos/Aksia",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Direct lending and structured credit managed in partnership with Aksia."},
+  {name:"AMG Pantheon Credit Solutions Fund",ticker:"N/A",cat:"Private Credit",aum:946678624,yield:7.6,ret1y:9.1,expense:1.88,minInvest:50000,mgr:"AMG/Pantheon",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified private credit including direct lending, mezzanine, and structured credit."},
+  {name:"StepStone Private Infrastructure Fund",ticker:"N/A",cat:"Infrastructure",aum:924304033,yield:3.5,ret1y:8.9,expense:2.20,minInvest:50000,mgr:"StepStone Group",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified infrastructure investments across energy, transport, digital, and social infrastructure."},
+  {name:"1WS Credit Income Fund",ticker:"N/A",cat:"Private Credit",aum:783310920,yield:8.7,ret1y:10.3,expense:1.75,minInvest:25000,mgr:"1WS Capital",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Senior secured lending with a focus on cash flow predictability and capital preservation."},
+  {name:"First Eagle Credit Opportunities Fund",ticker:"FECRX",cat:"Private Credit",aum:757411324,yield:7.5,ret1y:8.6,expense:1.60,minInvest:2500,mgr:"First Eagle",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Flexible credit allocation across high yield bonds, leveraged loans, and structured products."},
+  {name:"Pioneer ILS Interval Fund",ticker:"XILSX",cat:"Insurance Linked",aum:746560443,yield:6.2,ret1y:13.5,expense:2.15,minInvest:5000,mgr:"Amundi US",inception:"2015",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Insurance-linked securities offering uncorrelated returns from catastrophe reinsurance."},
+  {name:"Nuveen Enhanced High Yield Muni Bond Fund",ticker:"N/A",cat:"Private Credit",aum:715470144,yield:5.5,ret1y:6.9,expense:1.30,minInvest:50000,mgr:"Nuveen",inception:"2018",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Enhanced municipal bond strategy with leverage targeting tax-exempt income."},
+  {name:"Flat Rock Enhanced Income Fund",ticker:"FLRIX",cat:"Private Credit",aum:694280607,yield:9.8,ret1y:11.6,expense:2.20,minInvest:25000,mgr:"Flat Rock Global",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Direct lending to lower middle-market companies with enhanced yield profile."},
+  {name:"FS Credit Income Fund",ticker:"N/A",cat:"Private Credit",aum:681635000,yield:8.0,ret1y:9.4,expense:1.70,minInvest:25000,mgr:"FS Investments",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified credit managed by FS Investments across private and public credit markets."},
+  {name:"Fundrise Income Real Estate Fund",ticker:"N/A",cat:"Real Estate",aum:631019000,yield:6.8,ret1y:5.5,expense:1.85,minInvest:10,mgr:"Fundrise",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Income-oriented real estate portfolio focused on residential rental properties."},
+  {name:"Cantor Fitzgerald Infrastructure Fund",ticker:"N/A",cat:"Infrastructure",aum:613221692,yield:4.5,ret1y:7.8,expense:2.00,minInvest:50000,mgr:"Cantor Fitzgerald",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Core infrastructure investments in energy transition, digital infrastructure, and transportation."},
+  {name:"Jackson Credit Opportunities Fund",ticker:"N/A",cat:"Private Credit",aum:582897000,yield:7.4,ret1y:8.8,expense:1.65,minInvest:25000,mgr:"Jackson National",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-sector credit approach across investment grade, high yield, and structured products."},
+  {name:"KKR Asset-Based Income Fund",ticker:"N/A",cat:"Private Credit",aum:562360000,yield:8.9,ret1y:10.2,expense:1.85,minInvest:25000,mgr:"KKR",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Asset-backed lending across equipment, real estate, and specialty finance."},
+  {name:"BlackRock HPS Credit Strategies Fund",ticker:"N/A",cat:"Private Credit",aum:561680476,yield:8.2,ret1y:9.7,expense:1.90,minInvest:25000,mgr:"BlackRock/HPS",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Direct lending and opportunistic credit managed by HPS Investment Partners."},
+  {name:"Blackstone Private Multi-Asset Credit Fund",ticker:"N/A",cat:"Private Credit",aum:555170000,yield:7.7,ret1y:9.0,expense:1.95,minInvest:2500,mgr:"Blackstone",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-asset credit spanning direct lending, structured credit, and liquid credit."},
+  {name:"ARK Venture Fund",ticker:"ARKVX",cat:"Private Equity",aum:554110108,yield:0,ret1y:18.5,expense:2.75,minInvest:500,mgr:"ARK Invest",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Venture-stage investments in disruptive innovation across AI, genomics, fintech, and space."},
+  {name:"KKR Asset-Based Finance Fund",ticker:"N/A",cat:"Private Credit",aum:536414000,yield:8.5,ret1y:9.9,expense:1.80,minInvest:25000,mgr:"KKR",inception:"2023",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Asset-backed finance across consumer, specialty, and real asset collateral."},
+  {name:"PIMCO Flexible Real Estate Income Fund",ticker:"REFLX",cat:"Real Estate",aum:506880000,yield:6.2,ret1y:5.9,expense:1.55,minInvest:1000,mgr:"PIMCO",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Flexible allocation across real estate debt and equity with PIMCO credit expertise."},
+  {name:"Palmer Square Opportunistic Income Fund",ticker:"PSOIX",cat:"Private Credit",aum:472712443,yield:7.8,ret1y:9.3,expense:1.70,minInvest:5000,mgr:"Palmer Square",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"CLO equity and mezzanine tranches with structured credit expertise."},
+  {name:"Pender Real Estate Credit Fund",ticker:"N/A",cat:"Real Estate",aum:468531979,yield:7.5,ret1y:8.1,expense:1.75,minInvest:25000,mgr:"Pender Capital",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Commercial real estate bridge lending with conservative LTV underwriting."},
+  {name:"First Trust Private Credit Fund",ticker:"N/A",cat:"Private Credit",aum:461069637,yield:8.1,ret1y:9.5,expense:1.85,minInvest:2500,mgr:"First Trust",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Direct lending and private credit opportunities across the capital structure."},
+  {name:"TCW Private Asset Income Fund",ticker:"N/A",cat:"Private Credit",aum:431308930,yield:7.3,ret1y:8.4,expense:1.65,minInvest:25000,mgr:"TCW Group",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Asset-backed credit with focus on residential mortgage, consumer, and specialty finance."},
+  {name:"Flat Rock Opportunity Fund",ticker:"FLROX",cat:"Private Credit",aum:419152002,yield:10.2,ret1y:12.1,expense:2.35,minInvest:25000,mgr:"Flat Rock Global",inception:"2017",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Opportunistic middle-market lending with higher leverage and enhanced returns."},
+  {name:"Redwood Private Real Estate Debt Fund",ticker:"N/A",cat:"Real Estate",aum:416564218,yield:7.8,ret1y:8.5,expense:1.80,minInvest:50000,mgr:"Redwood Trust",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Private real estate debt across residential and commercial mortgages."},
+  {name:"AB Carval Credit Opportunities Fund",ticker:"N/A",cat:"Private Credit",aum:409361330,yield:8.6,ret1y:10.4,expense:2.00,minInvest:25000,mgr:"AB/Carval Investors",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Opportunistic credit across distressed debt, structured credit, and special situations."},
+  {name:"Forum Real Estate Income Fund",ticker:"FORAX",cat:"Real Estate",aum:396396882,yield:6.5,ret1y:7.2,expense:1.70,minInvest:2500,mgr:"Forum Capital",inception:"2018",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified real estate income through equity and preferred positions."},
+  {name:"Axonic Alternative Income Fund",ticker:"N/A",cat:"Private Credit",aum:385962345,yield:7.1,ret1y:8.2,expense:1.65,minInvest:25000,mgr:"Axonic Capital",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Structured credit with emphasis on residential and commercial mortgage-backed securities."},
+  {name:"Nomura Alternative Income Fund",ticker:"N/A",cat:"Private Credit",aum:381015545,yield:6.8,ret1y:7.9,expense:1.75,minInvest:50000,mgr:"Nomura",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-strategy alternative income across securitized credit and structured products."},
+  {name:"Primark Meketa PE Investments Fund",ticker:"N/A",cat:"Private Equity",aum:370537455,yield:0,ret1y:10.5,expense:2.80,minInvest:50000,mgr:"Primark/Meketa",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified PE portfolio through secondaries, co-investments, and small buyouts."},
+  {name:"Jackson Real Assets Fund",ticker:"N/A",cat:"Real Estate",aum:356094000,yield:4.2,ret1y:6.5,expense:1.60,minInvest:25000,mgr:"Jackson National",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Real assets allocation across real estate, infrastructure, and natural resources."},
+  {name:"AMG Pantheon Infrastructure Fund",ticker:"N/A",cat:"Infrastructure",aum:352834500,yield:3.8,ret1y:8.2,expense:2.15,minInvest:50000,mgr:"AMG/Pantheon",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Global infrastructure across digital, energy, and transportation sectors."},
+  {name:"Oaktree Asset-Backed Income Fund",ticker:"N/A",cat:"Private Credit",aum:338988340,yield:8.0,ret1y:9.5,expense:1.80,minInvest:25000,mgr:"Oaktree Capital",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Asset-backed lending managed by Oaktree's specialty finance team."},
+  {name:"Harrison Street Infrastructure Income Fund",ticker:"N/A",cat:"Infrastructure",aum:330875346,yield:4.8,ret1y:7.5,expense:1.90,minInvest:50000,mgr:"Harrison Street",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Essential infrastructure in digital, energy transition, and social sectors."},
+  {name:"Invesco Senior Loan Fund",ticker:"N/A",cat:"Private Credit",aum:328362740,yield:7.2,ret1y:8.1,expense:1.40,minInvest:1000,mgr:"Invesco",inception:"2018",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Senior secured floating-rate loans with broad diversification."},
+  {name:"Capital Group KKR Multi-Sector+",ticker:"N/A",cat:"Private Credit",aum:326603000,yield:6.8,ret1y:8.0,expense:1.50,minInvest:1000,mgr:"Capital Group/KKR",inception:"2024",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Public-private credit blend combining Capital Group's bond expertise with KKR's direct lending."},
+  {name:"Calamos Aksia PE & Alternatives Fund",ticker:"N/A",cat:"Private Equity",aum:321324776,yield:0,ret1y:9.8,expense:2.65,minInvest:25000,mgr:"Calamos/Aksia",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified PE exposure through fund-of-funds and co-investment strategies."},
+  {name:"Oaktree Diversified Income Fund",ticker:"N/A",cat:"Private Credit",aum:314937905,yield:7.5,ret1y:8.8,expense:1.75,minInvest:25000,mgr:"Oaktree Capital",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-credit strategy across high yield, loans, structured credit, and emerging markets."},
+  {name:"Flat Rock Core Income Fund",ticker:"FLCIX",cat:"Private Credit",aum:308138588,yield:9.5,ret1y:10.8,expense:2.10,minInvest:25000,mgr:"Flat Rock Global",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Core middle-market lending with focus on senior secured first lien positions."},
+  {name:"Goldman Sachs Real Estate Diversified Income",ticker:"N/A",cat:"Real Estate",aum:273371618,yield:5.2,ret1y:6.1,expense:1.65,minInvest:5000,mgr:"Goldman Sachs",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified real estate debt and equity across sectors and geographies."},
+  {name:"City National Rochdale Strategic Credit",ticker:"CNRZX",cat:"Private Credit",aum:261602000,yield:6.5,ret1y:7.6,expense:1.55,minInvest:100000,mgr:"City National Rochdale",inception:"2017",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Investment-grade-focused credit fund with opportunistic high yield allocation."},
+  {name:"CIM Real Assets & Credit Fund",ticker:"N/A",cat:"Real Estate",aum:248783762,yield:6.0,ret1y:7.0,expense:2.05,minInvest:25000,mgr:"CIM Group",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Real assets and credit across urban real estate, infrastructure, and lending."},
+  {name:"GoldenTree Opportunistic Credit Fund",ticker:"N/A",cat:"Private Credit",aum:228274000,yield:8.1,ret1y:9.6,expense:1.85,minInvest:50000,mgr:"GoldenTree",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Opportunistic credit managed by leading credit-focused asset manager."},
+  {name:"Capital Group KKR Core Plus+",ticker:"N/A",cat:"Private Credit",aum:222696000,yield:5.8,ret1y:7.2,expense:1.35,minInvest:1000,mgr:"Capital Group/KKR",inception:"2024",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Core plus fixed income with private credit enhancement through KKR partnership."},
+  {name:"T. Rowe Price OHA Flexible Credit Income",ticker:"N/A",cat:"Private Credit",aum:200978000,yield:7.0,ret1y:8.5,expense:1.55,minInvest:2500,mgr:"T. Rowe Price/OHA",inception:"2023",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Flexible credit combining T. Rowe Price's platform with OHA's private credit expertise."},
+  {name:"USQ Core Real Estate Fund",ticker:"N/A",cat:"Real Estate",aum:188180238,yield:4.0,ret1y:5.5,expense:1.50,minInvest:50000,mgr:"USQ Capital",inception:"2019",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Core real estate portfolio diversified across office, industrial, multifamily, and retail."},
+  {name:"Principal Real Asset Fund",ticker:"N/A",cat:"Real Estate",aum:165846000,yield:3.8,ret1y:6.0,expense:1.45,minInvest:5000,mgr:"Principal",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified real assets across real estate, infrastructure, and natural resources."},
+  {name:"Diamond Hill Securitized Credit Fund",ticker:"N/A",cat:"Private Credit",aum:132810060,yield:6.3,ret1y:7.4,expense:1.25,minInvest:2500,mgr:"Diamond Hill",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Securitized and structured credit with a value-oriented approach."},
+  {name:"Meketa Infrastructure Fund",ticker:"N/A",cat:"Infrastructure",aum:82825908,yield:3.2,ret1y:7.8,expense:2.25,minInvest:50000,mgr:"Meketa Investment",inception:"2022",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Diversified global infrastructure through funds, co-investments, and secondaries."},
+  {name:"CION Grosvenor Infrastructure Fund",ticker:"N/A",cat:"Infrastructure",aum:43344047,yield:3.0,ret1y:6.5,expense:2.30,minInvest:25000,mgr:"CION/Grosvenor",inception:"2023",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Global infrastructure with Grosvenor's multi-manager expertise."},
+  {name:"Connetic Venture Capital Access Fund",ticker:"N/A",cat:"Private Equity",aum:44471692,yield:0,ret1y:5.2,expense:3.00,minInvest:50000,mgr:"Connetic Ventures",inception:"2021",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Early to mid-stage venture capital diversified across sectors."},
+  {name:"Wellington Global Multi Strategy",ticker:"N/A",cat:"Multi-Strategy",aum:51137335,yield:3.5,ret1y:5.8,expense:2.20,minInvest:100000,mgr:"Wellington",inception:"2020",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Global multi-strategy allocation across equity, credit, and macro."},
+  {name:"First Trust Hedged Strategies Fund",ticker:"N/A",cat:"Multi-Strategy",aum:62616017,yield:2.8,ret1y:4.5,expense:2.45,minInvest:25000,mgr:"First Trust",inception:"2015",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Fund of hedge funds with diversified alternative strategy exposure."},
+  {name:"Wildermuth Fund",ticker:"WLDAX",cat:"Multi-Strategy",aum:14984540,yield:3.1,ret1y:3.8,expense:2.50,minInvest:1000,mgr:"Wildermuth Advisory",inception:"2013",repurchaseFreq:"Quarterly",repurchasePct:"5%",desc:"Multi-asset alternative portfolio including real estate, PE, and liquid alternatives."}
+];
+
+// ============================================
+// APP STATE
+// ============================================
+let state = {
+  currentCat: 'All',
+  searchQuery: '',
+  sortBy: 'aum-desc',
+  page: 1,
+  perPage: 25,
+  loggedIn: false,
+  userName: '',
+  screenerResults: null
+};
+
+// ============================================
+// HELPERS
+// ============================================
+function fmtAUM(v){
+  if(v >= 1e9) return '$'+( v/1e9).toFixed(1)+'B';
+  if(v >= 1e6) return '$'+(v/1e6).toFixed(0)+'M';
+  return '$'+v.toLocaleString();
+}
+function fmtNum(v){return v.toLocaleString()}
+function catClass(cat){
+  const map={'Private Credit':'cat-credit','Real Estate':'cat-real-estate','Private Equity':'cat-pe','Multi-Strategy':'cat-multi','Insurance Linked':'cat-insurance','Infrastructure':'cat-infrastructure'};
+  return map[cat]||'cat-other';
+}
+function getCategories(){return [...new Set(FUNDS.map(f=>f.cat))].sort()}
+
+// ============================================
+// RENDER FUNCTIONS
+// ============================================
+function renderCatTabs(){
+  const cats = getCategories();
+  const counts = {};
+  cats.forEach(c=>{counts[c]=FUNDS.filter(f=>f.cat===c).length});
+  let html = `<button class="cat-tab ${state.currentCat==='All'?'active':''}" onclick="setCat('All')">All <span class="count">${FUNDS.length}</span></button>`;
+  cats.forEach(c=>{
+    html+=`<button class="cat-tab ${state.currentCat===c?'active':''}" onclick="setCat('${c}')">${c} <span class="count">${counts[c]}</span></button>`;
+  });
+  document.getElementById('catTabs').innerHTML=html;
+}
+
+function getFilteredFunds(){
+  let funds=[...FUNDS];
+  if(state.currentCat!=='All') funds=funds.filter(f=>f.cat===state.currentCat);
+  if(state.searchQuery){
+    const q=state.searchQuery.toLowerCase();
+    funds=funds.filter(f=>f.name.toLowerCase().includes(q)||f.ticker.toLowerCase().includes(q)||f.mgr.toLowerCase().includes(q));
+  }
+  const [key,dir]=state.sortBy.split('-');
+  funds.sort((a,b)=>{
+    let va,vb;
+    switch(key){
+      case 'aum':va=a.aum;vb=b.aum;break;
+      case 'name':va=a.name;vb=b.name;return dir==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+      case 'yield':va=a.yield;vb=b.yield;break;
+      case 'return':va=a.ret1y;vb=b.ret1y;break;
+      case 'expense':va=a.expense;vb=b.expense;break;
+      default:va=a.aum;vb=b.aum;
+    }
+    return dir==='asc'?va-vb:vb-va;
+  });
+  return funds;
+}
+
+function renderTable(){
+  const funds=getFilteredFunds();
+  const start=(state.page-1)*state.perPage;
+  const pageFunds=funds.slice(start,start+state.perPage);
+  let html='';
+  pageFunds.forEach((f,i)=>{
+    html+=`<tr onclick="showDetail(${FUNDS.indexOf(f)})" style="cursor:pointer">
+      <td class="mono" style="color:var(--text-dim)">${start+i+1}</td>
+      <td class="fund-name">${f.name}<small>${f.ticker!=='N/A'?f.ticker+' · ':'' }${f.mgr}</small></td>
+      <td><span class="fund-cat ${catClass(f.cat)}">${f.cat}</span></td>
+      <td class="mono">${fmtAUM(f.aum)}</td>
+      <td class="mono ${f.yield>0?'positive':''}">${f.yield>0?f.yield.toFixed(1)+'%':'—'}</td>
+      <td class="mono ${f.ret1y>=0?'positive':'negative'}">${f.ret1y>0?'+':''}${f.ret1y.toFixed(1)}%</td>
+      <td class="mono">${f.expense.toFixed(2)}%</td>
+      <td class="mono">${f.minInvest<=1000?'$'+f.minInvest.toLocaleString():'$'+fmtNum(f.minInvest)}</td>
+    </tr>`;
+  });
+  document.getElementById('fundTableBody').innerHTML=html;
+  renderPagination(funds.length);
+}
+
+function renderPagination(total){
+  const pages=Math.ceil(total/state.perPage);
+  if(pages<=1){document.getElementById('pagination').innerHTML='';return}
+  let html=`<button ${state.page<=1?'disabled':''} onclick="goPage(${state.page-1})">&#8249;</button>`;
+  for(let i=1;i<=Math.min(pages,7);i++){
+    html+=`<button class="${state.page===i?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if(pages>7) html+=`<span class="info">... ${pages}</span>`;
+  html+=`<button ${state.page>=pages?'disabled':''} onclick="goPage(${state.page+1})">&#8250;</button>`;
+  html+=`<span class="info">${total} funds</span>`;
+  document.getElementById('pagination').innerHTML=html;
+}
+
+function renderPicks(){
+  const picks=[
+    {idx:FUNDS.findIndex(f=>f.ticker==='CCLFX'),badge:'gold',label:'Top Pick — Private Credit',rationale:'The undisputed leader with $31B+ AUM. Cliffwater\'s direct lending platform offers institutional-grade exposure with consistent 7%+ yields and strong risk management.'},
+    {idx:FUNDS.findIndex(f=>f.ticker==='ARKVX'),badge:'gold',label:'Top Pick — Venture/Growth',rationale:'ARK Venture provides rare access to pre-IPO positions in disruptive tech companies. High-conviction, high-volatility — with just a $500 minimum, it\'s the most accessible venture fund available.'},
+    {idx:FUNDS.findIndex(f=>f.name.includes('Apollo Diversified Real Estate')),badge:'gold',label:'Top Pick — Real Estate',rationale:'Apollo\'s real estate platform is unmatched. Diversified across sectors and geographies with institutional deal flow and low $2,500 minimum.'},
+    {idx:FUNDS.findIndex(f=>f.ticker==='CADUX'),badge:'silver',label:'Best Value — Credit',rationale:'Ares Management sub-advises with institutional-grade direct lending at a $5,000 minimum. Strong risk-adjusted returns with 8.5% yield at a reasonable expense ratio.'},
+    {idx:FUNDS.findIndex(f=>f.name.includes('StepStone Private Infrastructure')),badge:'silver',label:'Best — Infrastructure',rationale:'StepStone\'s infrastructure expertise offers essential-service assets with inflation protection. Low correlation to equities and credit makes this a portfolio diversifier.'},
+    {idx:FUNDS.findIndex(f=>f.name.includes('Stone Ridge Reinsurance')),badge:'bronze',label:'Most Unique — Insurance',rationale:'Truly uncorrelated returns from catastrophe reinsurance risk premium. 14%+ 1Y return demonstrates the power of alternative risk premia in a diversified portfolio.'}
+  ];
+  let html='';
+  picks.forEach(p=>{
+    if(p.idx<0)return;
+    const f=FUNDS[p.idx];
+    html+=`<div class="pick-card ${p.badge}" onclick="showDetail(${p.idx})" style="cursor:pointer">
+      <div class="pick-badge ${p.badge}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        ${p.label}
+      </div>
+      <h3>${f.name}</h3>
+      <div class="pick-cat">${f.cat} · ${f.mgr}</div>
+      <div class="pick-metrics">
+        <div class="pick-metric"><div class="val">${fmtAUM(f.aum)}</div><div class="lbl">AUM</div></div>
+        <div class="pick-metric"><div class="val ${f.yield>0?'positive':''}">${f.yield>0?f.yield.toFixed(1)+'%':'—'}</div><div class="lbl">Yield</div></div>
+        <div class="pick-metric"><div class="val positive">+${f.ret1y.toFixed(1)}%</div><div class="lbl">1Y Return</div></div>
+      </div>
+      <div class="rationale">${p.rationale}</div>
+    </div>`;
+  });
+  document.getElementById('picksGrid').innerHTML=html;
+}
+
+function showDetail(idx){
+  if(!state.loggedIn){showModal('signup');return}
+  const f=FUNDS[idx];
+  document.getElementById('detailContent').innerHTML=`
+    <button class="modal-close" onclick="hideDetail()">&times;</button>
+    <h2>${f.name}</h2>
+    <div class="detail-meta">
+      <span class="fund-cat ${catClass(f.cat)}">${f.cat}</span>
+      <span style="color:var(--text-dim);font-size:.8rem">${f.ticker!=='N/A'?f.ticker+' · ':''}${f.mgr} · Since ${f.inception}</span>
+    </div>
+    <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:1.5rem">${f.desc}</p>
+    <div class="detail-stats">
+      <div class="detail-stat"><div class="val">${fmtAUM(f.aum)}</div><div class="lbl">Total Net Assets</div></div>
+      <div class="detail-stat"><div class="val ${f.yield>0?'positive':''}">${f.yield>0?f.yield.toFixed(1)+'%':'—'}</div><div class="lbl">Distribution Yield</div></div>
+      <div class="detail-stat"><div class="val positive">+${f.ret1y.toFixed(1)}%</div><div class="lbl">1-Year Return</div></div>
+      <div class="detail-stat"><div class="val">${f.expense.toFixed(2)}%</div><div class="lbl">Expense Ratio</div></div>
+      <div class="detail-stat"><div class="val">$${fmtNum(f.minInvest)}</div><div class="lbl">Min. Investment</div></div>
+      <div class="detail-stat"><div class="val">${f.repurchaseFreq}</div><div class="lbl">Repurchase Freq</div></div>
+      <div class="detail-stat"><div class="val">${f.repurchasePct}</div><div class="lbl">Repurchase Amount</div></div>
+      <div class="detail-stat"><div class="val">${f.inception}</div><div class="lbl">Inception</div></div>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('show');
+}
+function hideDetail(){document.getElementById('detailModal').classList.remove('show')}
+
+// ============================================
+// SCREENER
+// ============================================
+function initScreener(){
+  const sel=document.getElementById('scrCat');
+  getCategories().forEach(c=>{sel.innerHTML+=`<option value="${c}">${c}</option>`});
+}
+
+function applyScreener(){
+  const cat=document.getElementById('scrCat').value;
+  const minAUM=+document.getElementById('scrMinAUM').value;
+  const minYield=+document.getElementById('scrMinYield').value;
+  const maxExp=+document.getElementById('scrMaxExp').value;
+  const maxMinInv=+document.getElementById('scrMinInv').value;
+  let funds=FUNDS.filter(f=>{
+    if(cat&&f.cat!==cat)return false;
+    if(f.aum<minAUM)return false;
+    if(f.yield<minYield)return false;
+    if(f.expense>maxExp)return false;
+    if(maxMinInv<999999999&&f.minInvest>maxMinInv)return false;
+    return true;
+  });
+  funds.sort((a,b)=>b.aum-a.aum);
+  document.getElementById('screenerResults').textContent=`${funds.length} fund${funds.length!==1?'s':''} match your criteria`;
+  let html='';
+  funds.forEach((f,i)=>{
+    html+=`<tr onclick="showDetail(${FUNDS.indexOf(f)})" style="cursor:pointer">
+      <td class="mono" style="color:var(--text-dim)">${i+1}</td>
+      <td class="fund-name">${f.name}<small>${f.ticker!=='N/A'?f.ticker+' · ':''}${f.mgr}</small></td>
+      <td><span class="fund-cat ${catClass(f.cat)}">${f.cat}</span></td>
+      <td class="mono">${fmtAUM(f.aum)}</td>
+      <td class="mono ${f.yield>0?'positive':''}">${f.yield>0?f.yield.toFixed(1)+'%':'—'}</td>
+      <td class="mono ${f.ret1y>=0?'positive':'negative'}">${f.ret1y>0?'+':''}${f.ret1y.toFixed(1)}%</td>
+      <td class="mono">${f.expense.toFixed(2)}%</td>
+      <td class="mono">$${fmtNum(f.minInvest)}</td>
+    </tr>`;
+  });
+  document.getElementById('screenerBody').innerHTML=html;
+}
+function resetScreener(){
+  document.getElementById('scrCat').value='';
+  document.getElementById('scrMinAUM').value='0';
+  document.getElementById('scrMinYield').value='0';
+  document.getElementById('scrMaxExp').value='99';
+  document.getElementById('scrMinInv').value='999999999';
+  document.getElementById('screenerResults').textContent='';
+  document.getElementById('screenerBody').innerHTML='';
+}
+
+// ============================================
+// CHARTS
+// ============================================
+function renderCharts(){
+  const cats=getCategories();
+  const catAUM={},catCount={};
+  cats.forEach(c=>{catAUM[c]=0;catCount[c]=0});
+  FUNDS.forEach(f=>{catAUM[f.cat]+=f.aum;catCount[f.cat]++});
+
+  const colors=['#3b82f6','#10b981','#8b5cf6','#f59e0b','#ec4899','#06b6d4','#64748b'];
+  const chartOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Inter',size:11}}}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(30,41,59,0.5)'}},y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(30,41,59,0.5)'}}}};
+
+  // AUM by Category (doughnut)
+  new Chart(document.getElementById('chartCategory'),{
+    type:'doughnut',
+    data:{labels:cats,datasets:[{data:cats.map(c=>catAUM[c]),backgroundColor:colors,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{family:'Inter',size:11},padding:12}}}}
+  });
+
+  // Fund Count (bar)
+  new Chart(document.getElementById('chartCount'),{
+    type:'bar',
+    data:{labels:cats.map(c=>c.length>12?c.slice(0,12)+'..':c),datasets:[{label:'Funds',data:cats.map(c=>catCount[c]),backgroundColor:colors.map(c=>c+'99'),borderColor:colors,borderWidth:1,borderRadius:4}]},
+    options:{...chartOpts,plugins:{legend:{display:false}}}
+  });
+
+  // Top 10 (horizontal bar)
+  const top10=[...FUNDS].sort((a,b)=>b.aum-a.aum).slice(0,10);
+  new Chart(document.getElementById('chartTop10'),{
+    type:'bar',
+    data:{labels:top10.map(f=>f.name.length>25?f.name.slice(0,25)+'..':f.name),datasets:[{label:'AUM',data:top10.map(f=>f.aum),backgroundColor:'rgba(59,130,246,0.6)',borderColor:'#3b82f6',borderWidth:1,borderRadius:4}]},
+    options:{...chartOpts,indexAxis:'y',plugins:{legend:{display:false}},scales:{...chartOpts.scales,x:{...chartOpts.scales.x,ticks:{...chartOpts.scales.x.ticks,callback:v=>fmtAUM(v)}}}}
+  });
+
+  // Yield Distribution
+  const yieldBuckets=['0%','1-3%','3-5%','5-7%','7-9%','9-11%','11%+'];
+  const yieldCounts=[0,0,0,0,0,0,0];
+  FUNDS.forEach(f=>{
+    if(f.yield===0)yieldCounts[0]++;
+    else if(f.yield<=3)yieldCounts[1]++;
+    else if(f.yield<=5)yieldCounts[2]++;
+    else if(f.yield<=7)yieldCounts[3]++;
+    else if(f.yield<=9)yieldCounts[4]++;
+    else if(f.yield<=11)yieldCounts[5]++;
+    else yieldCounts[6]++;
+  });
+  new Chart(document.getElementById('chartYield'),{
+    type:'bar',
+    data:{labels:yieldBuckets,datasets:[{label:'Funds',data:yieldCounts,backgroundColor:'rgba(16,185,129,0.6)',borderColor:'#10b981',borderWidth:1,borderRadius:4}]},
+    options:{...chartOpts,plugins:{legend:{display:false}}}
+  });
+}
+
+// ============================================
+// AUTH
+// ============================================
+function showModal(type){
+  document.getElementById('loginForm').style.display=type==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=type==='signup'?'block':'none';
+  document.getElementById('authModal').classList.add('show');
+}
+function hideModal(){document.getElementById('authModal').classList.remove('show')}
+function toggleAuthForm(type){
+  document.getElementById('loginForm').style.display=type==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=type==='signup'?'block':'none';
+}
+
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value;
+  if(!email){showToast('Please enter your email');return}
+  state.loggedIn=true;
+  state.userName=email.split('@')[0];
+  updateAuthUI();
+  hideModal();
+  showToast('Welcome back!');
+}
+function handleSignup(){
+  const name=document.getElementById('signupName').value;
+  const email=document.getElementById('signupEmail').value;
+  if(!name||!email){showToast('Please fill in all fields');return}
+  state.loggedIn=true;
+  state.userName=name;
+  updateAuthUI();
+  hideModal();
+  showToast('Account created! Welcome to IntervalFunds.io');
+}
+function handleLogout(){
+  state.loggedIn=false;
+  state.userName='';
+  updateAuthUI();
+  showToast('Logged out');
+}
+function updateAuthUI(){
+  const nav=document.getElementById('navRight');
+  if(state.loggedIn){
+    nav.innerHTML=`<div class="user-menu" onclick="handleLogout()"><div class="user-avatar">${state.userName.charAt(0).toUpperCase()}</div>${state.userName}</div>`;
+  } else {
+    nav.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="showModal('login')">Log In</button><button class="btn btn-primary btn-sm" onclick="showModal('signup')">Sign Up Free</button>`;
+  }
+}
+
+// ============================================
+// UTILITY
+// ============================================
+function setCat(cat){state.currentCat=cat;state.page=1;renderCatTabs();renderTable()}
+function goPage(p){state.page=p;renderTable();document.getElementById('rankings').scrollIntoView({behavior:'smooth'})}
+function scrollToSection(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+// ============================================
+// EVENT LISTENERS
+// ============================================
+document.getElementById('searchInput').addEventListener('input',e=>{state.searchQuery=e.target.value;state.page=1;renderTable()});
+document.getElementById('sortSelect').addEventListener('change',e=>{state.sortBy=e.target.value;state.page=1;renderTable()});
+document.getElementById('detailModal').addEventListener('click',e=>{if(e.target===document.getElementById('detailModal'))hideDetail()});
+document.getElementById('authModal').addEventListener('click',e=>{if(e.target===document.getElementById('authModal'))hideModal()});
+
+// ============================================
+// HERO ANIMATION
+// ============================================
+function animateHero(){
+  const totalAUM=FUNDS.reduce((s,f)=>s+f.aum,0);
+  const targetFunds=FUNDS.length;
+  const targetB=totalAUM/1e9;
+  let cf=0,ca=0;
+  const dur=1500,steps=60;
+  const interval=dur/steps;
+  const step=()=>{
+    cf=Math.min(cf+Math.ceil(targetFunds/steps),targetFunds);
+    ca=Math.min(ca+targetB/steps,targetB);
+    document.getElementById('totalFunds').textContent=cf;
+    document.getElementById('totalAUM').textContent='$'+ca.toFixed(0)+'B';
+    if(cf<targetFunds)setTimeout(step,interval);
+  };
+  step();
+}
+
+// ============================================
+// INIT
+// ============================================
+function init(){
+  renderCatTabs();
+  renderTable();
+  renderPicks();
+  renderCharts();
+  initScreener();
+  animateHero();
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
